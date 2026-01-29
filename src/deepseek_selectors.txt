@@ -1,0 +1,7 @@
+Deepseek Selectors (Estimated from common patterns and partial observation):
+- Textarea: #chat-input or textarea (likely class contains 'ds-input__input')
+- Send Button: button (likely class contains 'ds-basic-button--primary', or an SVG icon button inside/near textarea)
+- Message Container: div with role='log' or specific class for chat messages
+- Continue Button: Likely contains text "继续生成" or "Continue"
+- Loading Indicator: Likely a div with animation class or a specific SVG.
+- Input Value Trigger: input event + bubbles: true.
