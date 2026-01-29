@@ -319,45 +319,89 @@
             position: fixed; top: 20px; right: 20px; width: 320px;
             background: #1e1e1e; color: #fff; border-radius: 12px;
             box-shadow: 0 8px 30px rgba(0,0,0,0.5); z-index: 999999;
-            padding: 20px; font-family: system-ui; border: 1px solid #333;
+            font-family: system-ui; border: 1px solid #333;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
         `;
 
+        // CSS for minimized state
+        const style = document.createElement('style');
+        style.innerHTML = `
+            #sf-panel.minimized { height: 48px !important; width: 140px !important; }
+            #sf-panel .sf-content { transition: opacity 0.2s; opacity: 1; }
+            #sf-panel.minimized .sf-content { opacity: 0; pointer-events: none; }
+            #sf-panel .sf-header { 
+                padding: 15px; 
+                display: flex; 
+                justify-content: space-between; 
+                align-items: center; 
+                cursor: pointer; 
+                background: #252526; 
+                border-bottom: 1px solid #333;
+                height: 48px;
+                box-sizing: border-box;
+            }
+            #sf-panel.minimized .sf-header { border-bottom: none; }
+            #sf-btn-mini:hover, #sf-btn-close:hover { color: #fff !important; }
+        `;
+        document.head.appendChild(style);
+
         panel.innerHTML = `
-            <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
-                <h3 style="margin:0; font-size:16px; color:#4d96ff;">🎬 剧本工场 V2.2</h3>
-                <button id="sf-btn-close" style="background:none; border:none; color:#999; cursor:pointer;">✕</button>
+            <div class="sf-header" title="双击标题栏也可以折叠">
+                <h3 style="margin:0; font-size:16px; color:#4d96ff; font-weight:600;">🎬 剧本工场</h3>
+                <div style="display:flex; gap:8px;">
+                    <button id="sf-btn-mini" style="background:none; border:none; color:#999; cursor:pointer; font-size:16px; line-height:1;">−</button>
+                    <button id="sf-btn-close" style="background:none; border:none; color:#999; cursor:pointer; font-size:16px; line-height:1;">✕</button>
+                </div>
             </div>
             
-            <textarea id="sf-input-outline" placeholder="在此粘贴故事大纲..." style="
-                width:100%; height:100px; background:#2d2d2d; color:#eee; 
-                border:1px solid #444; border-radius:6px; padding:10px; 
-                margin-bottom:10px; resize:vertical;
-            "></textarea>
+            <div class="sf-content" style="padding: 15px;">
+                <textarea id="sf-input-outline" placeholder="在此粘贴故事大纲..." style="
+                    width:100%; height:100px; background:#2d2d2d; color:#eee; 
+                    border:1px solid #444; border-radius:6px; padding:10px; 
+                    margin-bottom:12px; resize:vertical; box-sizing: border-box; font-family:inherit;
+                "></textarea>
 
-            <div style="margin-bottom:15px;">
-                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; user-select:none;">
-                    <input type="checkbox" id="sf-chk-deepthink" checked style="accent-color:#4d96ff; width:16px; height:16px;">
-                    <span style="font-size:14px; color:#ccc;">开启深度思考 (DeepThink)</span>
-                </label>
+                <div style="margin-bottom:15px;">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; user-select:none;">
+                        <input type="checkbox" id="sf-chk-deepthink" checked style="accent-color:#4d96ff; width:16px; height:16px;">
+                        <span style="font-size:13px; color:#ccc;">开启深度思考 (DeepThink)</span>
+                    </label>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-bottom:12px;">
+                    <button id="sf-btn-start" style="flex:1; padding:10px; background:#238636; border-radius:6px; border:none; color:white; font-weight:bold; cursor:pointer;">▶ 开始</button>
+                    <button id="sf-btn-stop" style="flex:1; padding:10px; background:#da3633; border-radius:6px; border:none; color:white; font-weight:bold; cursor:pointer;">⏹ 停止</button>
+                </div>
+                
+                <button id="sf-btn-export" style="width:100%; padding:8px; background:#1f6feb; border-radius:6px; border:none; color:white; cursor:pointer; margin-bottom:12px; font-weight:500;">📥 导出剧本</button>
+
+                <div id="sf-status-text" style="font-size:12px; color:#888; background:#111; padding:8px; border-radius:4px; text-align:center;">就绪</div>
             </div>
-
-            <div style="display:flex; gap:10px; margin-bottom:15px;">
-                <button id="sf-btn-start" style="flex:1; padding:10px; background:#238636; border-radius:6px; border:none; color:white; font-weight:bold; cursor:pointer;">▶ 开始</button>
-                <button id="sf-btn-stop" style="flex:1; padding:10px; background:#da3633; border-radius:6px; border:none; color:white; font-weight:bold; cursor:pointer;">⏹ 停止</button>
-            </div>
-            
-            <button id="sf-btn-export" style="width:100%; padding:8px; background:#0969da; border-radius:6px; border:none; color:white; cursor:pointer; margin-bottom:10px;">📥 导出</button>
-
-            <div id="sf-status-text" style="font-size:12px; color:#888; background:#111; padding:8px; border-radius:4px; text-align:center;">就绪</div>
         `;
 
         document.body.appendChild(panel);
         
+        // Logic
+        const header = panel.querySelector('.sf-header');
+        const btnMini = document.getElementById('sf-btn-mini');
+        
+        function toggleMini(e) {
+            if(e) e.stopPropagation();
+            const isMini = panel.classList.toggle('minimized');
+            btnMini.innerHTML = isMini ? '□' : '&minus;';
+        }
+
+        header.addEventListener('dblclick', toggleMini);
+        btnMini.addEventListener('click', toggleMini);
+
         // Listeners
         document.getElementById('sf-btn-start').onclick = startFlow;
         document.getElementById('sf-btn-stop').onclick = () => { State.running = false; Utils.log('⛔ 用户停止'); };
         document.getElementById('sf-btn-export').onclick = Actions.download;
-        document.getElementById('sf-btn-close').onclick = () => panel.remove();
+        document.getElementById('sf-btn-close').onclick = (e) => { e.stopPropagation(); panel.remove(); };
         
         Utils.log('UI Loaded - Ready');
     }
